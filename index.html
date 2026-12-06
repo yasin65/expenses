@@ -74,6 +74,8 @@ details[open]>summary{margin-bottom:8px}
 .mon{display:grid;grid-template-columns:36px 1fr auto;gap:8px;align-items:center;width:100%;border:0;background:none;color:var(--tx);padding:7px 0;text-align:left}
 .mon .track{margin:0}
 .mrow select{padding:8px;width:100%}
+.ovd>summary{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:14px}
+details.ovd[open]>summary{margin-bottom:14px}
 .s3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 .s3 b{font-size:15px}
 #msg{color:var(--mut);font-size:12px;text-align:center}
@@ -91,6 +93,8 @@ details[open]>summary{margin-bottom:8px}
 <button class="ghost" id="all">All</button>
 </div>
 
+<details class="ovd" id="ov">
+<summary><span>Overview</span><span class="sub" id="ovsum" style="margin-left:auto;margin-right:8px"></span></summary>
 <div class="card s3" id="scard">
 <div><div class="sub">Income</div><b id="sInc">0</b></div>
 <div><div class="sub">Spent</div><b id="sExp">0</b></div>
@@ -119,6 +123,7 @@ details[open]>summary{margin-bottom:8px}
 <div id="ymonths"></div>
 <details class="dhead"><summary style="font-size:13px;font-weight:500;color:var(--mut)">Category by month table</summary>
 <div style="overflow-x:auto"><table class="tbl" id="ymat" style="font-size:12px;min-width:640px"></table></div></details>
+</details>
 </details>
 
 <div class="card">
@@ -452,7 +457,7 @@ function rowOf(main,sub,onDel,label){
 }
 function renderMoney(){
  var inc=sum(incP()),exp=sum(period()),sv=inc-exp;
- $("sInc").textContent=fmt(inc);$("sExp").textContent=fmt(exp);
+ $("sInc").textContent=fmt(inc);$("sExp").textContent=fmt(exp);$("ovsum").textContent="Spent "+fmt(exp);
  var s=$("sSav");s.textContent=(sv<0?"-":"")+fmt(Math.abs(sv));s.className=sv<0?"over-t":"";
  var box=$("ilist");clear(box);
  var rows=incP().slice().sort(function(a,b){return b.date.localeCompare(a.date)});
