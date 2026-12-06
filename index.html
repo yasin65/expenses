@@ -95,6 +95,14 @@ details.ovd[open]>summary{margin-bottom:14px}
 .s3>div:nth-child(3){background:rgba(59,130,246,.15)}.s3>div:nth-child(3) b{color:#3b82f6}
 #donut svg{animation:pop .7s cubic-bezier(.2,1.4,.4,1)}
 @keyframes pop{from{transform:scale(.5) rotate(-40deg);opacity:0}}
+.pn{display:none}.pn.on{display:block}
+.pn>summary{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
+.chip.on{background:linear-gradient(135deg,#1d6b57,#2e9cb0);color:#fff;border-color:transparent}
+.qc{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.cc{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:999px;padding:6px 11px;font:inherit;font-size:14px;cursor:pointer}
+.cc.on{background:linear-gradient(135deg,#1d6b57,#2e9cb0);color:#fff;border-color:transparent}
 #msg{color:var(--mut);font-size:12px;text-align:center}
 </style>
 </head>
@@ -110,8 +118,27 @@ details.ovd[open]>summary{margin-bottom:14px}
 <button class="ghost" id="all">All</button>
 </div>
 
-<details class="ovd" id="ov">
-<summary><span>Overview</span><span class="sub" id="ovsum" style="margin-left:auto;margin-right:8px"></span></summary>
+<div class="sub" id="ovsum" style="text-align:center;margin:-4px 0 12px"></div>
+<div class="sub" id="streak" style="text-align:center;margin:-6px 0 12px;display:none"></div>
+
+<div class="card">
+<h2>Add expense</h2>
+<div class="row">
+<div><label for="amt">Amount</label><input id="amt" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
+<div><label for="date">Date</label><input id="date" type="date"></div>
+</div>
+<label for="cat">Category</label>
+<div class="qc" id="qc"></div>
+<select id="cat" style="display:none"></select>
+<label for="note">Note (optional)</label>
+<input id="note" type="text" placeholder="e.g. lunch">
+<div class="sub" id="live" style="margin-top:8px"></div>
+<button class="btn full" id="add">Add expense</button>
+</div>
+
+<div class="chips"><button class="chip" data-t="ov">📊 Overview</button><button class="chip" data-t="daily">📅 Daily</button><button class="chip" data-t="chart">🍩 Chart</button><button class="chip" data-t="hist">📜 History</button><button class="chip" data-t="ins">🔮 Insights</button><button class="chip" data-t="inc">💰 Income</button><button class="chip" data-t="reg">🔁 Regular</button><button class="chip" data-t="goals">🎯 Goals</button><button class="chip" data-t="calc">🧮 Calc</button><button class="chip" data-t="cats">⚙️ Categories</button></div>
+
+<div class="pn" data-p="ov">
 <div class="card s3" id="scard">
 <div><div class="sub">Income</div><b id="sInc">0</b></div>
 <div><div class="sub">Spent</div><b id="sExp">0</b></div>
@@ -126,7 +153,16 @@ details.ovd[open]>summary{margin-bottom:14px}
 <div class="sub" id="bsafe" style="margin-top:6px"></div>
 </div>
 
-<details class="card" id="ccard">
+<details class="card" id="ycard" style="display:none" open>
+<summary id="yTitle">Year</summary>
+<div class="sub">Tap a month to open it.</div>
+<div id="ymonths"></div>
+<details class="dhead"><summary style="font-size:13px;font-weight:500;color:var(--mut)">Category by month table</summary>
+<div style="overflow-x:auto"><table class="tbl" id="ymat" style="font-size:12px;min-width:640px"></table></div></details>
+</details>
+</div>
+
+<details class="card pn" data-p="daily" id="ccard">
 <summary>Daily view</summary>
 <div class="sub">Tap a date, then add or review that day.</div>
 <div class="cal" id="cgrid"></div>
@@ -135,40 +171,20 @@ details.ovd[open]>summary{margin-bottom:14px}
 <div id="cday"></div>
 </details>
 
-<details class="card" id="ycard" style="display:none" open>
-<summary id="yTitle">Year</summary>
-<div class="sub">Tap a month to open it.</div>
-<div id="ymonths"></div>
-<details class="dhead"><summary style="font-size:13px;font-weight:500;color:var(--mut)">Category by month table</summary>
-<div style="overflow-x:auto"><table class="tbl" id="ymat" style="font-size:12px;min-width:640px"></table></div></details>
-</details>
-</details>
 
-<div class="card">
-<h2>Add expense</h2>
-<div class="row">
-<div><label for="amt">Amount</label><input id="amt" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
-<div><label for="date">Date</label><input id="date" type="date"></div>
-</div>
-<label for="cat">Category</label>
-<select id="cat"></select>
-<label for="note">Note (optional)</label>
-<input id="note" type="text" placeholder="e.g. lunch">
-<button class="btn full" id="add">Add expense</button>
-</div>
-
-<details class="card" open>
+<details class="card pn" data-p="chart">
 <summary>By category</summary>
+<div class="sub">Tap a category to see its entries</div>
 <div id="donut"></div>
 <div id="cats"></div>
 </details>
 
-<details class="card" open>
+<details class="card pn" data-p="ins">
 <summary>🔮 Insights</summary>
 <div id="ins"></div>
 </details>
 
-<details class="card">
+<details class="card pn" data-p="goals">
 <summary>🎯 Savings goals</summary>
 <div class="row"><div><label for="gname">Goal</label><input id="gname" type="text" maxlength="30" placeholder="e.g. New phone"></div><div><label for="gamt">Target</label><input id="gamt" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div></div>
 <label for="gby">Reach by (optional)</label><input id="gby" type="month">
@@ -176,7 +192,7 @@ details.ovd[open]>summary{margin-bottom:14px}
 <div id="glist" style="margin-top:8px"></div>
 </details>
 
-<details class="card">
+<details class="card pn" data-p="calc">
 <summary>🧮 Calculators</summary>
 <label for="ctype">Type</label>
 <select id="ctype"><option value="emi">Loan EMI</option><option value="dps">DPS (monthly deposit)</option><option value="fdr">FDR (fixed deposit)</option></select>
@@ -186,7 +202,7 @@ details.ovd[open]>summary{margin-bottom:14px}
 <div class="sub">Estimate only. Tax and excise duty are not included, and banks may calculate differently.</div>
 </details>
 
-<details class="card">
+<details class="card pn" data-p="inc">
 <summary>Income</summary>
 <div class="row"><div><label for="iamt">Amount</label><input id="iamt" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div><div><label for="idate">Date</label><input id="idate" type="date"></div></div>
 <label for="inote">Source (optional)</label><input id="inote" type="text" placeholder="e.g. Salary">
@@ -194,7 +210,7 @@ details.ovd[open]>summary{margin-bottom:14px}
 <div id="ilist" style="margin-top:8px"></div>
 </details>
 
-<details class="card">
+<details class="card pn" data-p="reg">
 <summary>Regular expenses</summary>
 <div class="sub">Added automatically every month (rent, bills, EMI).</div>
 <div class="row"><div><label for="ramt">Amount</label><input id="ramt" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div><div><label for="rday">Day of month</label><input id="rday" type="number" inputmode="numeric" min="1" max="31" placeholder="1"></div></div>
@@ -204,20 +220,22 @@ details.ovd[open]>summary{margin-bottom:14px}
 <div id="rlist" style="margin-top:8px"></div>
 </details>
 
-<details class="card">
+<details class="card pn" data-p="cats">
 <summary>Manage categories</summary>
 <div class="sub">Add your own categories. A limit is optional.</div>
 <div id="manage"></div>
 <div class="mrow"><input id="ncat" type="text" placeholder="New category" maxlength="30"><input id="nlim" type="number" inputmode="decimal" min="0" step="any" placeholder="Limit"><button class="btn" id="nadd">Add</button></div>
 </details>
 
-<details class="card" open>
+<details class="card pn" data-p="hist">
 <summary>History</summary>
 <select id="filter" aria-label="Filter by category"></select>
+<input id="hs" type="search" placeholder="Search notes, amount..." style="margin-top:8px" aria-label="Search history">
 <div id="list"></div>
 </details>
 <div style="display:flex;gap:8px;justify-content:center;margin-bottom:10px"><button class="ghost" id="bk">Download backup (CSV)</button><button class="ghost" id="rs">Restore backup</button><input type="file" id="imp" accept=".csv,text/csv" style="display:none"></div>
 <p id="msg"></p>
+<div id="toast" style="display:none;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:#222;color:#fff;border-radius:12px;padding:12px 14px;align-items:center;justify-content:space-between;z-index:100"></div>
 </main>
 
 <script>
@@ -286,7 +304,7 @@ function render(){
  var bs=$("bsafe"),nw=new Date();
  if(b>0&&mode==="month"&&$("month").value===today().slice(0,7)){var dl=new Date(nw.getFullYear(),nw.getMonth()+1,0).getDate()-nw.getDate()+1,rem=b-tot;bs.textContent=rem>0?"💡 You can spend "+fmt(rem/dl)+" a day for the next "+dl+" day"+(dl>1?"s":""):"⚠️ Budget used up, try to pause spending"}else bs.textContent="";
 
- renderCal();renderCharts();renderYear();renderMoney();renderInsights();renderGoals();
+ renderCal();renderCharts();renderYear();renderMoney();renderInsights();renderGoals();buildChips();liveCalc();
  var cats=$("cats");clear(cats);
  var by={};p.forEach(function(e){by[e.cat]=(by[e.cat]||0)+e.amount});
  var ks=Object.keys(by).sort(function(a,b){return by[b]-by[a]});
@@ -294,7 +312,7 @@ function render(){
  ks.forEach(function(k){
   var w=document.createElement("div");w.className="cat";
   var r=document.createElement("div");r.className="split";
-  r.appendChild(text("b",emo(k)+" "+k));r.appendChild(text("span",fmt(by[k])+" · "+Math.round(by[k]/tot*100)+"%"));
+  r.appendChild(text("b",emo(k)+" "+k));r.appendChild(text("span",fmt(by[k])+" · "+Math.round(by[k]/tot*100)+"%"));w.style.cursor="pointer";w.title="Show in History";w.addEventListener("click",function(){$("filter").value=k;render();openPanel("hist")});
   var lim=limitOf(k),over=!allTime&&lim>0&&by[k]>lim;
   var t=document.createElement("div");t.className="track";
   var f=document.createElement("div");f.className="fill"+(over?" over":"");if(!over&&CC[k])f.style.background=CC[k];
@@ -315,7 +333,7 @@ function render(){
   r.appendChild(li);r.appendChild(x);man.appendChild(r)});
 
  var list=$("list");clear(list);
- var fc=$("filter").value,rows=p.filter(function(e){return fc==="All categories"||e.cat===fc});
+ var fc=$("filter").value,hq=$("hs").value.trim().toLowerCase(),rows=p.filter(function(e){return(fc==="All categories"||e.cat===fc)&&(!hq||(e.note||"").toLowerCase().indexOf(hq)>=0||e.cat.toLowerCase().indexOf(hq)>=0||String(e.amount).indexOf(hq)>=0)});
  if(!rows.length){list.appendChild(text("div","Nothing to show","empty"));return}
  var sorted=rows.slice().sort(function(a,b){return b.date.localeCompare(a.date)||b.ts-a.ts}),last="",td=today();
  sorted.forEach(function(e){
@@ -488,7 +506,7 @@ function addRec(){
 function pen(e){var b=text("button","✎","x");b.style.color="var(--mut)";b.setAttribute("aria-label","Edit expense");b.addEventListener("click",function(){startEdit(e)});return b}
 function startEdit(e){
  editId=e.id;editTs=e.ts;$("amt").value=e.amount;$("date").value=e.date;$("note").value=e.note||"";
- $("cat").value=e.cat;$("add").textContent="Save changes";
+ $("cat").value=e.cat;chipSel();$("add").textContent="Save changes";
  $("amt").scrollIntoView({behavior:"smooth",block:"center"});$("amt").focus();
 }
 function rowOf(main,sub,onDel,label){
@@ -500,7 +518,10 @@ function rowOf(main,sub,onDel,label){
 }
 function renderMoney(){
  var inc=sum(incP()),exp=sum(period()),sv=inc-exp;
- setNum($("sInc"),inc);setNum($("sExp"),exp);$("ovsum").textContent="Spent "+fmt(exp);
+ setNum($("sInc"),inc);setNum($("sExp"),exp);var lastD="",tdy=today();items.forEach(function(e){if(e.date<=tdy&&e.date>lastD)lastD=e.date});
+ var ds=lastD?Math.round((new Date(tdy+"T00:00:00")-new Date(lastD+"T00:00:00"))/864e5):0,sk=$("streak");
+ sk.textContent=ds>0?"🔥 "+ds+" day"+(ds>1?"s":"")+" without spending":"";sk.style.display=ds>0?"":"none";
+ $("ovsum").textContent="Income "+fmt(inc)+" · Spent "+fmt(exp)+" · Saved "+(sv<0?"-":"")+fmt(Math.abs(sv));
  var s=$("sSav");setNum(s,sv);s.className=sv<0?"over-t":"";
  var box=$("ilist");clear(box);
  var rows=incP().slice().sort(function(a,b){return b.date.localeCompare(a.date)});
@@ -603,6 +624,25 @@ function restore(file){
  };
  fr.readAsText(file);
 }
+var tt;
+function toast(msg,undo){
+ var t=$("toast");clear(t);t.appendChild(text("span",msg));
+ if(undo){var u=text("button","Undo","chip");u.style.marginLeft="10px";u.addEventListener("click",function(){undo();t.style.display="none"});t.appendChild(u)}
+ t.style.display="flex";clearTimeout(tt);tt=setTimeout(function(){t.style.display="none"},5000);
+}
+function buildChips(){
+ var qc=$("qc"),cur=$("cat").value;clear(qc);
+ catNames().forEach(function(n){var b=text("button",emo(n)+" "+n,"cc"+(n===cur?" on":""));b.type="button";b.dataset.n=n;b.addEventListener("click",function(){$("cat").value=n;chipSel()});qc.appendChild(b)});
+}
+function chipSel(){var v=$("cat").value;Array.prototype.forEach.call($("qc").children,function(b){b.classList.toggle("on",b.dataset.n===v)})}
+function liveCalc(){
+ var a=parseFloat($("amt").value),el=$("live");
+ if(!(a>0)){el.textContent="";return}
+ var ym=($("date").value||today()).slice(0,7),b=settings.budget;
+ var mt=sum(items.filter(function(e){return e.date.slice(0,7)===ym&&e.id!==editId}))+a,t="Month total after this: "+fmt(mt),over=false;
+ if(b>0){var left=b-mt;over=left<0;t+=over?" · "+fmt(-left)+" over budget":" · "+fmt(left)+" budget left"}
+ el.className="sub"+(over?" over-t":"");el.textContent=t;
+}
 function emo(n){var s=n.toLowerCase(),m=[["food","🍽️"],["eat","🍽️"],["grocer","🛒"],["transport","🚌"],["fuel","⛽"],["bill","💡"],["rent","🏠"],["shop","🛍️"],["health","💊"],["medic","💊"],["family","👨‍👩‍👧"],["edu","📚"],["mobile","📱"],["gift","🎁"],["travel","✈️"],["other","✨"]];for(var i=0;i<m.length;i++)if(s.indexOf(m[i][0])>=0)return m[i][1];return "🏷️"}
 function setNum(el,val){
  var from=+el.dataset.v||0;el.dataset.v=val;
@@ -637,14 +677,14 @@ function add(){
  var e={id:"e"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),amount:a,date:$("date").value||today(),
   cat:$("cat").value||"Other",note:$("note").value.trim(),ts:Date.now()};
  if(editId){e.id=editId;e.ts=editTs;editId=null;$("add").textContent="Add expense"}
- $("amt").value="";$("note").value="";$("amt").focus();selDay=e.date;burst("💸",8);
+ $("amt").value="";$("note").value="";$("amt").focus();selDay=e.date;burst("💸",8);toast("Saved "+fmt(e.amount)+" · "+e.cat);
  if(col){col.doc(e.id).set(e).catch(function(){items.push(e);saveLocal();render()})}
  else{items=items.filter(function(x){return x.id!==e.id});items.push(e);saveLocal();render()}
  if(!allTime&&e.date.slice(0,7)!==$("month").value)$("month").value=e.date.slice(0,7),render();
 }
 function remove(e){
  if(col){col.doc(e.id).delete().catch(function(){})}
- else{items=items.filter(function(x){return x.id!==e.id});saveLocal();render()}
+ else{items=items.filter(function(x){return x.id!==e.id});saveLocal();render();toast("Deleted "+fmt(e.amount),function(){items.push(e);saveLocal();render()})}
 }
 function shift(n){
  var v=$("month").value.split("-"),d=new Date(+v[0],+v[1]-1+n*(mode==="year"?12:1),1);
@@ -693,8 +733,18 @@ $("bk").addEventListener("click",exportCsv);
 $("rs").addEventListener("click",function(){$("imp").click()});
 $("imp").addEventListener("change",function(){if(this.files[0])restore(this.files[0]);this.value=""});
 $("gadd").addEventListener("click",addGoal);
+$("hs").addEventListener("input",render);
+$("amt").addEventListener("input",liveCalc);$("date").addEventListener("change",liveCalc);
 ["ctype","ca","cr","cm"].forEach(function(id){$(id).addEventListener("input",renderCalc);$(id).addEventListener("change",renderCalc)});
 renderCalc();
+var act="";
+function openPanel(p){if(act!==p)showPanel(p)}
+function showPanel(p){
+ act=act===p?"":p;
+ document.querySelectorAll(".pn").forEach(function(el){var on=el.dataset.p===act;el.classList.toggle("on",on);if(el.tagName==="DETAILS")el.open=on});
+ document.querySelectorAll(".chip").forEach(function(c){c.classList.toggle("on",c.dataset.t===act)});
+}
+document.querySelectorAll(".chip").forEach(function(c){c.addEventListener("click",function(){showPanel(c.dataset.t)})});
 loadLocal();
 $("msg").textContent="Saved on this phone only. Use Backup to keep a copy.";
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
