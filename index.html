@@ -103,6 +103,7 @@ details.ovd[open]>summary{margin-bottom:14px}
 .qc{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
 .cc{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:999px;padding:6px 11px;font:inherit;font-size:14px;cursor:pointer}
 .cc.on{background:linear-gradient(135deg,#1d6b57,#2e9cb0);color:#fff;border-color:transparent}
+#add,#qadd{scroll-margin-bottom:16px}
 #msg{color:var(--mut);font-size:12px;text-align:center}
 </style>
 </head>
@@ -124,14 +125,14 @@ details.ovd[open]>summary{margin-bottom:14px}
 <div class="card">
 <h2>Add expense</h2>
 <div class="row">
-<div><label for="amt">Amount</label><input id="amt" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
+<div><label for="amt">Amount</label><input id="amt" type="number" inputmode="decimal" enterkeyhint="done" min="0" step="any" placeholder="0"></div>
 <div><label for="date">Date</label><input id="date" type="date"></div>
 </div>
 <label for="cat">Category</label>
 <div class="qc" id="qc"></div>
 <select id="cat" style="display:none"></select>
 <label for="note">Note (optional)</label>
-<input id="note" type="text" placeholder="e.g. lunch">
+<input id="note" type="text" enterkeyhint="done" placeholder="e.g. lunch">
 <div class="sub" id="live" style="margin-top:8px"></div>
 <button class="btn full" id="add">Add expense</button>
 </div>
@@ -734,6 +735,11 @@ $("rs").addEventListener("click",function(){$("imp").click()});
 $("imp").addEventListener("change",function(){if(this.files[0])restore(this.files[0]);this.value=""});
 $("gadd").addEventListener("click",addGoal);
 $("hs").addEventListener("input",render);
+var KB={amt:"add",note:"add",qamt:"qadd"};
+function keepBtn(){var a=document.activeElement,b=a&&KB[a.id];if(b)$(b).scrollIntoView({block:"end",behavior:"smooth"})}
+Object.keys(KB).forEach(function(id){$(id).addEventListener("focus",function(){setTimeout(keepBtn,300);setTimeout(keepBtn,700)})});
+if(window.visualViewport)visualViewport.addEventListener("resize",function(){setTimeout(keepBtn,50)});
+$("note").addEventListener("keydown",function(ev){if(ev.key==="Enter")add()});
 $("amt").addEventListener("input",liveCalc);$("date").addEventListener("change",liveCalc);
 ["ctype","ca","cr","cm"].forEach(function(id){$(id).addEventListener("input",renderCalc);$(id).addEventListener("change",renderCalc)});
 renderCalc();
